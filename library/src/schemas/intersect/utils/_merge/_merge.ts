@@ -69,6 +69,42 @@ export function _merge(value1: unknown, value2: unknown): MergeDataset {
       return { value: nextValue };
     }
 
+    // Return deeply merged set
+    if (value1 instanceof Set && value2 instanceof Set) {
+      if (value1.size === value2.size) {
+        const nextValue = new Set();
+        const iter2 = value2.values();
+        for (const item1 of value1) {
+          const dataset = _merge(item1, iter2.next().value);
+          if (dataset.issue) {
+            return dataset;
+          }
+          nextValue.add(dataset.value);
+        }
+        return { value: nextValue };
+      }
+    }
+
+    // Return deeply merged map
+    if (value1 instanceof Map && value2 instanceof Map) {
+      if (value1.size === value2.size) {
+        const nextValue = new Map();
+        const iter2 = value2.entries();
+        for (const [key, item1] of value1) {
+          const [key2, item2] = iter2.next().value;
+          if (!_isSameValueZero(key, key2)) {
+            return { issue: true };
+          }
+          const dataset = _merge(item1, item2);
+          if (dataset.issue) {
+            return dataset;
+          }
+          nextValue.set(key, dataset.value);
+        }
+        return { value: nextValue };
+      }
+    }
+
     // Return deeply merged array
     if (Array.isArray(value1) && Array.isArray(value2)) {
       // Continue if arrays have same length

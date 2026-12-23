@@ -259,3 +259,16 @@ describe('_merge', () => {
     });
   });
 });
+
+test('merges sets and maps', () => {
+  expect(_merge(new Set(['a']), new Set(['a']))).toStrictEqual({
+    value: new Set(['a']),
+  });
+  expect(_merge(new Set(['a']), new Set(['b']))).toStrictEqual({ issue: true });
+  expect(_merge(new Map([['a', 1]]), new Map([['a', 1]]))).toStrictEqual({
+    value: new Map([['a', 1]]),
+  });
+  expect(_merge(new Map([['a', 1]]), new Map([['a', 2]]))).toStrictEqual({
+    issue: true,
+  });
+});

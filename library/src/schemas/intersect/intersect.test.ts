@@ -11,7 +11,9 @@ import { expectNoSchemaIssue } from '../../vitest/index.ts';
 import { array } from '../array/array.ts';
 import { date } from '../date/index.ts';
 import { number } from '../number/index.ts';
+import { map } from '../map/index.ts';
 import { object } from '../object/index.ts';
+import { set } from '../set/index.ts';
 import { string } from '../string/index.ts';
 import { unknown } from '../unknown/index.ts';
 import { intersect, type IntersectSchema } from './intersect.ts';
@@ -274,4 +276,21 @@ describe('intersect', () => {
       } satisfies FailureDataset<InferIssue<typeof schema>>);
     });
   });
+});
+
+
+test('merges Set and Map branches', () => {
+  const setResult = intersect([
+    set(string()),
+    set(pipe(string(), minLength(2))),
+  ])['~run']({ value: new Set(['ab']) }, {});
+  expect(setResult.issues).toBeUndefined();
+  expect(setResult.value).toStrictEqual(new Set(['ab']));
+
+  const mapResult = intersect([
+    map(string(), number()),
+    map(string(), pipe(number(), minValue(0))),
+  ])['~run']({ value: new Map([['a', 1]]) }, {});
+  expect(mapResult.issues).toBeUndefined();
+  expect(mapResult.value).toStrictEqual(new Map([['a', 1]]));
 });
