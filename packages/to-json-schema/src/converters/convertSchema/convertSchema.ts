@@ -123,6 +123,19 @@ function flattenPipe(pipe: Pipe): Pipe {
   );
 }
 
+function hasTransformation(schema: SchemaOrPipe): boolean {
+  if ('pipe' in schema) {
+    return flattenPipe(schema.pipe as Pipe).some(
+      (item) =>
+        item.kind === 'transformation' ||
+        (item.kind === 'schema' && hasTransformation(item))
+    );
+  }
+  return 'wrapped' in schema
+    ? hasTransformation(schema.wrapped as SchemaOrPipe)
+    : false;
+}
+
 /**
  * Returns the JSON Pointer reference for a definition key.
  *
@@ -499,7 +512,13 @@ export function convertSchema(
       }
 
       // Add default value to JSON Schema, if available
-      if (valibotSchema.default !== undefined) {
+      if (
+        valibotSchema.default !== undefined &&
+        !(
+          config?.typeMode === 'output' &&
+          hasTransformation(valibotSchema.wrapped as SchemaOrPipe)
+        )
+      ) {
         jsonSchema.default =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()
@@ -521,7 +540,13 @@ export function convertSchema(
       );
 
       // Add default value to JSON Schema, if available
-      if (valibotSchema.default !== undefined) {
+      if (
+        valibotSchema.default !== undefined &&
+        !(
+          config?.typeMode === 'output' &&
+          hasTransformation(valibotSchema.wrapped as SchemaOrPipe)
+        )
+      ) {
         jsonSchema.default =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()

@@ -806,6 +806,23 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should omit default for transformed wrapper in output mode', () => {
+      const schema = v.optional(
+        v.pipe(
+          v.string(),
+          v.transform(Number),
+          v.number()
+        ),
+        '8080'
+      );
+      expect(
+        convertSchema({}, schema, { typeMode: 'output' }, createContext())
+      ).toStrictEqual({ type: 'number' });
+      expect(
+        convertSchema({}, schema, { typeMode: 'input' }, createContext())
+      ).toStrictEqual({ type: 'string', default: '8080' });
+    });
+
     test('should convert nullable schema with default for openapi-3.0', () => {
       expect(
         convertSchema(
